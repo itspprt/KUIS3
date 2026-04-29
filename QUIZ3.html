@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif 3 - SMP Asshiddiqiyah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2c3e50; --accent: #e74c3c; --bg: #f4f7f9; --success: #27ae60; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); padding: 20px; color: var(--primary); }
+        .container { max-width: 650px; background: white; margin: 0 auto; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        
+        header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #f1f2f6; padding-bottom: 20px; }
+        header h2 { color: var(--accent); font-weight: 700; margin-bottom: 5px; }
+
+        .identity-box { background: #f8f9fa; padding: 20px; border-radius: 15px; margin-bottom: 30px; display: grid; gap: 15px; }
+        .identity-box input { padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; }
+
+        .question-card { background: #fff; border: 1px solid #edf2f7; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .question-text { font-weight: 600; margin-bottom: 12px; display: block; }
+
+        .option-item { display: flex; align-items: center; padding: 10px 15px; border: 2px solid #f1f2f6; border-radius: 10px; cursor: pointer; margin-bottom: 8px; transition: 0.2s; }
+        .option-item:hover { background-color: #fff5f4; border-color: var(--accent); }
+        input[type="radio"] { margin-right: 12px; accent-color: var(--accent); }
+
+        button { background: var(--accent); color: white; border: none; padding: 18px; border-radius: 12px; width: 100%; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 20px; }
+        button:hover { background: #c0392b; transform: translateY(-2px); }
+
+        #result-screen { display: none; text-align: center; padding: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-app">
+    <header>
+        <h2>Kuis 3</h2>
+        <p>Pilihlah jawaban yang paling tepat!</p>
+    </header>
+
+    <form id="quizForm" action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSeyQyzGswb9gTYYFCZ3vdttIhArjul6yJU5dHKaMHEQ1vQEMg/formResponse" method="POST">
+        
+        <div class="identity-box">
+            <input type="text" name="entry.1637750581" placeholder="Nama Lengkap..." required>
+            <input type="text" name="entry.1231942660" placeholder="Kelas (Contoh: VII-B)..." required>
+            <input type="hidden" name="entry.2127967184" id="scoreValue">
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">1. Semboyan negara kita adalah Bhinneka Tunggal Ika, yang artinya...</span>
+            <label class="option-item"><input type="radio" name="q1" value="0"> A. Bersatu kita teguh, bercerai kita runtuh.</label>
+            <label class="option-item"><input type="radio" name="q1" value="25"> B. Berbeda-beda tetapi tetap satu jua.</label>
+            <label class="option-item"><input type="radio" name="q1" value="0"> C. Maju tak gentar membela yang benar.</label>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">2. Kesenian piramida manusia dari Wanaraja Garut bernama...</span>
+            <label class="option-item"><input type="radio" name="q2" value="0"> A. Pencak Silat</label>
+            <label class="option-item"><input type="radio" name="q2" value="0"> B. Benjang</label>
+            <label class="option-item"><input type="radio" name="q2" value="25"> C. Surak Ibra</label>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">3. Sikap Silih Asuh yang tepat saat melihat teman ditertawakan adalah...</span>
+            <label class="option-item"><input type="radio" name="q3" value="0"> A. Diam saja.</label>
+            <label class="option-item"><input type="radio" name="q3" value="25"> B. Mengajak bergabung dan menegur yang menertawakan.</label>
+            <label class="option-item"><input type="radio" name="q3" value="0"> C. Ikut menertawakan agar seru.</label>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">4. Apa risiko jika fondasi Surak Ibra melepaskan pegangan?</span>
+            <label class="option-item"><input type="radio" name="q4" value="0"> A. Formasi makin kuat.</label>
+            <label class="option-item"><input type="radio" name="q4" value="25"> B. Formasi runtuh dan berisiko cedera.</label>
+            <label class="option-item"><input type="radio" name="q4" value="0"> C. Tidak terjadi apa-apa.</label>
+        </div>
+
+        <button type="button" onclick="hitungDanKirim()">LIHAT SKOR</button>
+    </form>
+
+    <div id="result-screen">
+        <h1 style="font-size: 60px; margin: 0;">🎯</h1>
+        <h2 id="displayScore" style="color: var(--accent); font-size: 40px;">Skor: 0</h2>
+        <p>Data dan skor kamu berhasil dikirim ke guru!</p>
+    </div>
+</div>
+
+<script>
+    function hitungDanKirim() {
+        const form = document.getElementById('quizForm');
+        let score = 0;
+
+        // Hitung Skor Sederhana (Masing-masing poin 25)
+        const answers = ['q1', 'q2', 'q3', 'q4'];
+        let allAnswered = true;
+
+        answers.forEach(q => {
+            const selected = document.querySelector(`input[name="${q}"]:checked`);
+            if (selected) {
+                score += parseInt(selected.value);
+            } else {
+                allAnswered = false;
+            }
+        });
+
+        if (!allAnswered || !form.checkValidity()) {
+            alert("⚠️ Lengkapi identitas dan jawab semua soal!");
+            return;
+        }
+
+        // Masukkan skor ke hidden input untuk Google Form
+        document.getElementById('scoreValue').value = score;
+
+        // Kirim ke Google Form
+        const data = new FormData(form);
+        fetch(form.action, {
+            method: 'POST',
+            body: data,
+            mode: 'no-cors'
+        }).then(() => {
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('displayScore').innerText = "Skor: " + score;
+        });
+    }
+</script>
+
+</body>
+</html>
